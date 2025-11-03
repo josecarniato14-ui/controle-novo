@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle Fácil - Contabilidade Básica</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      margin: 0;
+      padding: 20px;
+      position: relative;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      background-color: #28a745;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    #relatorio {
+      margin-top: 30px;
+      padding: 15px;
+      background: #eef;
+      border-radius: 10px;
+      display: none;
+    }
+    .outro-gasto {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .outro-gasto input {
+      flex: 1;
+    }
+    .btn-remover {
+      background-color: transparent;
+      border: none;
+      color: red;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+    .btn-remover:hover {
+      color: darkred;
+    }
+
+    /* Estilo da logo no canto superior direito */
+    .logo-container {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+    .logo-container img {
+      width: 150px;
+      height: auto;
+    }
+
+    /* Rodapé */
+    footer {
+      text-align: center;
+      padding: 15px 10px;
+      margin-top: 40px;
+      color: #666;
+      font-size: 14px;
+    }
+    footer strong {
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo no canto superior direito -->
+  <div class="logo-container">
+    <img src="imagens/fatec-ivaipora.png" alt="Logo">
+  </div>
+
+  <h1>💰 Controle Fácil</h1>
+  <h2>Contabilidade Básica para Pequenos Negócios</h2>
+
+  <div class="container">
+    <label>Receita de Vendas do Mês (R$):</label>
+    <input type="text" id="receita" placeholder="Ex: 5.000,00" oninput="formatarValor(this)">
+
+    <label>Gastos com Fornecedores (R$):</label>
+    <input type="text" id="fornecedores" placeholder="Ex: 1.500,00" oninput="formatarValor(this)">
+
+    <label>Aluguel (R$):</label>
+    <input type="text" id="aluguel" oninput="formatarValor(this)">
+
+    <label>Despesas Pessoais (R$):</label>
+    <input type="text" id="pessoais" oninput="formatarValor(this)">
+
+    <label>Salários (R$):</label>
+    <input type="text" id="salarios" oninput="formatarValor(this)">
+
+    <label>13º Salário (R$):</label>
+    <input type="text" id="decimo" oninput="formatarValor(this)">
+
+    <label>Manutenção (R$):</label>
+    <input type="text" id="manutencao" oninput="formatarValor(this)">
+
+    <label>Mercado (R$):</label>
+    <input type="text" id="mercado" oninput="formatarValor(this)">
+
+    <h3>Outros Gastos:</h3>
+    <div id="outrosGastosContainer">
+      <div class="outro-gasto">
+        <input type="text" placeholder="Descrição">
+        <input type="text" placeholder="Valor (R$)" oninput="formatarValor(this)">
+        <button class="btn-remover" onclick="removerGasto(this)">❌</button>
+      </div>
+    </div>
+
+    <button type="button" onclick="adicionarGasto()">+ Adicionar outro gasto</button>
+    <button onclick="gerarRelatorio()">Gerar Relatório</button>
+
+    <div id="relatorio">
+      <h2>📊 Relatório Financeiro</h2>
+      <p id="totalReceita"></p>
+      <p id="totalDespesas"></p>
+      <p id="lucroLiquido"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      💼 <strong>Desenvolvido pelos alunos do 2º período de Ciências Contábeis - FATEC:</strong><br>
+      José Carniato, Hadriel Mafra, Fabio Salvador, Lucas Lopes e João Bovo.
+    </p>
+  </footer>
+
+  <script>
+    function formatarValor(input) {
+      let valor = input.value.replace(/\D/g, '');
+      if (valor) {
+        valor = (parseFloat(valor) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        input.value = valor;
+      } else {
+        input.value = '';
+      }
+    }
+
+    function adicionarGasto() {
+      const container = document.getElementById('outrosGastosContainer');
+      const novo = document.createElement('div');
+      novo.classList.add('outro-gasto');
+      novo.innerHTML = `
+        <input type="text" placeholder="Descrição">
+        <input type="text" placeholder="Valor (R$)" oninput="formatarValor(this)">
+        <button class="btn-remover" onclick="removerGasto(this)">❌</button>
+      `;
+      container.appendChild(novo);
+    }
+
+    function removerGasto(botao) {
+      botao.parentElement.remove();
+    }
+
+    function gerarRelatorio() {
+      const campos = ['receita', 'fornecedores', 'aluguel', 'pessoais', 'salarios', 'decimo', 'manutencao', 'mercado'];
+
+      const valores = campos.map(id => {
+        const el = document.getElementById(id);
+        return el && el.value ? parseFloat(el.value.replace(/[R$\s.]/g, '').replace(',', '.')) : 0;
+      });
+
+      const [receita, fornecedores, aluguel, pessoais, salarios, decimo, manutencao, mercado] = valores;
+
+      const outrosInputs = document.querySelectorAll('#outrosGastosContainer .outro-gasto input[placeholder="Valor (R$)"]');
+      let outrosTotal = 0;
+      outrosInputs.forEach(input => {
+        const v = parseFloat(input.value.replace(/[R$\s.]/g, '').replace(',', '.')) || 0;
+        outrosTotal += v;
+      });
+
+      const totalDespesas = fornecedores + aluguel + pessoais + salarios + decimo + manutencao + mercado + outrosTotal;
+      const lucroLiquido = receita - totalDespesas;
+
+      document.getElementById('totalReceita').innerText = `💵 Receita Total: ${formatarParaMoeda(receita)}`;
+      document.getElementById('totalDespesas').innerText = `💸 Despesas Totais: ${formatarParaMoeda(totalDespesas)}`;
+      document.getElementById('lucroLiquido').innerText = `📊 Lucro Líquido: ${formatarParaMoeda(lucroLiquido)}`;
+
+      document.getElementById('relatorio').style.display = "block";
+    }
+
+    function formatarParaMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+  </script>
+
+</body>
+</html>
